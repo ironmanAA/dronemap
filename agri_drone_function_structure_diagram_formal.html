@@ -1,0 +1,307 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>农业病虫害观察无人机功能结构图（课程作业版）</title>
+<style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{
+        font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;
+        background:#f5f7fa;
+        color:#1f2d3d;
+        padding:24px;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+    }
+    h1{font-size:28px;margin-bottom:8px;font-weight:700;}
+    h2{font-size:15px;color:#5c6b77;margin-bottom:24px;font-weight:500;}
+    .diagram{
+        width:1300px;
+        height:1160px;
+        background:#fff;
+        border:1px solid #cfd8e3;
+        box-shadow:0 8px 24px rgba(0,0,0,.08);
+        position:relative;
+        margin-bottom:28px;
+    }
+    .boundary{
+        position:absolute;left:42px;right:42px;top:84px;bottom:82px;
+        border:2px solid #2c3e50;background:#fbfcfd;
+    }
+    .boundary-label{
+        position:absolute;top:73px;left:58px;background:#fff;padding:2px 10px;
+        font-size:13px;font-weight:700;border:1px solid #2c3e50;
+    }
+    .layer{
+        position:absolute;left:58px;right:58px;border:1.8px dashed;border-radius:4px;
+    }
+    .layer-label{
+        position:absolute;top:-13px;left:14px;padding:2px 10px;color:#fff;font-size:12px;font-weight:700;
+    }
+    .l1{top:120px;height:210px;border-color:#4f81bd;background:#f8fbff;}
+    .l1 .layer-label{background:#4f81bd;}
+    .l2{top:360px;height:170px;border-color:#70ad47;background:#fbfff8;}
+    .l2 .layer-label{background:#70ad47;}
+    .l3{top:560px;height:150px;border-color:#ed7d31;background:#fffaf6;}
+    .l3 .layer-label{background:#ed7d31;}
+    .l4{top:740px;height:145px;border-color:#8064a2;background:#fcfaff;}
+    .l4 .layer-label{background:#8064a2;}
+    .l5{top:915px;height:120px;border-color:#c0504d;background:#fffafa;}
+    .l5 .layer-label{background:#c0504d;}
+
+    .node{
+        position:absolute;width:170px;min-height:68px;background:#fff;border:1.6px solid #8ca0b3;
+        padding:8px 8px 7px;text-align:center;z-index:3;
+    }
+    .node .id{
+        display:inline-block;padding:1px 6px;margin-bottom:4px;
+        font-size:11px;font-weight:700;color:#fff;background:#5b6b7f;
+    }
+    .node .name{font-size:13px;font-weight:700;line-height:1.25;}
+    .node .detail{font-size:11px;color:#667684;line-height:1.25;margin-top:4px;}
+
+    .s{border-color:#4f81bd;} .s .id{background:#4f81bd;}
+    .c{border-color:#70ad47;} .c .id{background:#70ad47;}
+    .p{border-color:#ed7d31;} .p .id{background:#ed7d31;}
+    .a{border-color:#8064a2;} .a .id{background:#8064a2;}
+    .t{border-color:#c0504d;} .t .id{background:#c0504d;}
+
+    .ext{
+        position:absolute;width:150px;height:74px;border:1.5px solid #7f8c8d;background:#fff;
+        display:flex;flex-direction:column;justify-content:center;align-items:center;
+        text-align:center;z-index:4;
+    }
+    .ext .eid{font-size:10px;font-weight:700;color:#43505b;}
+    .ext .ename{font-size:12px;font-weight:700;line-height:1.2;margin-top:2px;}
+
+    .svg{
+        position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;
+    }
+    .fp{stroke:#c0504d;stroke-width:2.8;fill:none;}
+    .fc{stroke:#4f81bd;stroke-width:2.1;fill:none;stroke-dasharray:8 4;}
+    .si{stroke:#7f8c8d;stroke-width:1.6;fill:none;stroke-dasharray:4 3;}
+    .labbg{fill:#fff;opacity:.96;}
+    .lab{font-size:11px;font-weight:700;fill:#1f2d3d;text-anchor:middle;}
+    .legend,.table-box{
+        width:1300px;background:#fff;border:1px solid #d8e0e8;box-shadow:0 6px 18px rgba(0,0,0,.06);
+        padding:24px;margin-bottom:24px;
+    }
+    .legend h3,.table-box h3{font-size:18px;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid #e6ecf2;}
+    .grid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;}
+    .sec{margin-bottom:10px;}
+    .sec h4{display:inline-block;font-size:14px;padding:3px 10px;margin-bottom:8px;color:#fff;}
+    .sec.fp h4{background:#c0504d;}
+    .sec.fc h4{background:#4f81bd;}
+    .sec.si h4{background:#7f8c8d;}
+    .item{font-size:13px;line-height:1.5;color:#394956;border-left:3px solid #e9eef3;padding-left:10px;margin:6px 0;}
+    .chain{display:block;font-size:11px;color:#7a8896;margin-top:2px;font-style:italic;}
+    table{width:100%;border-collapse:collapse;font-size:13px;}
+    th{background:#44546a;color:#fff;padding:10px 12px;text-align:left;}
+    td{padding:9px 12px;border-bottom:1px solid #e6ecf2;vertical-align:top;}
+    tr:hover td{background:#fafcfe;}
+    .tag{display:inline-block;padding:2px 8px;color:#fff;font-size:10px;font-weight:700;}
+    .tag-s{background:#4f81bd;} .tag-c{background:#70ad47;} .tag-p{background:#ed7d31;}
+    .tag-a{background:#8064a2;} .tag-t{background:#c0504d;}
+    .foot{font-size:12px;color:#7a8896;text-align:center;margin-bottom:20px;}
+</style>
+</head>
+<body>
+<h1>农业病虫害观察无人机功能结构图</h1>
+<h2>基于部件装配树与功能链的课程作业/论文表达版</h2>
+
+<div class="diagram">
+    <div class="boundary"></div>
+    <div class="boundary-label">系统：农业病虫害观察无人机</div>
+
+    <div class="layer l1"><div class="layer-label">结构支撑层</div></div>
+    <div class="layer l2"><div class="layer-label">感知—控制—计算层</div></div>
+    <div class="layer l3"><div class="layer-label">供能与配电层</div></div>
+    <div class="layer l4"><div class="layer-label">动力执行层</div></div>
+    <div class="layer l5"><div class="layer-label">任务输出层</div></div>
+
+    <div class="ext" style="top:12px;left:92px;"><div class="eid">M1</div><div class="ename">农田作物与病虫害目标</div></div>
+    <div class="ext" style="top:12px;left:468px;"><div class="eid">M2</div><div class="ename">大气环境与光照条件</div></div>
+    <div class="ext" style="top:12px;right:104px;"><div class="eid">M3</div><div class="ename">障碍物与作业边界</div></div>
+    <div class="ext" style="left:8px;top:600px;"><div class="eid">M4</div><div class="ename">地面能源输入</div></div>
+    <div class="ext" style="right:8px;top:430px;"><div class="eid">M5</div><div class="ename">飞行约束与安全要求</div></div>
+    <div class="ext" style="left:70px;bottom:20px;"><div class="eid">M6</div><div class="ename">操作者与任务需求</div></div>
+    <div class="ext" style="right:90px;bottom:20px;"><div class="eid">M7</div><div class="ename">病虫害观察结果</div></div>
+
+    <!-- 结构支撑层 -->
+    <div class="node s" style="top:150px;left:86px;"><div class="id">C1</div><div class="name">yunque_bat_board</div><div class="detail">电池安装与结构承载</div></div>
+    <div class="node s" style="top:150px;left:280px;"><div class="id">C2</div><div class="name">yunque-LiDARboard</div><div class="detail">感知组件安装板</div></div>
+    <div class="node s" style="top:150px;left:474px;"><div class="id">C3</div><div class="name">yunque-mainboard</div><div class="detail">主控安装与集成节点</div></div>
+    <div class="node s" style="top:150px;left:668px;"><div class="id">C4</div><div class="name">40mm铝柱 ×4</div><div class="detail">上层至中层结构支撑</div></div>
+    <div class="node s" style="top:150px;left:862px;"><div class="id">C5</div><div class="name">30mm铝柱 ×4</div><div class="detail">中层至下层结构支撑</div></div>
+    <div class="node s" style="top:150px;left:1056px;"><div class="id">C6</div><div class="name">yunque-battery_board / battery_board-STL1</div><div class="detail">电池板件与安装支撑件</div></div>
+    <div class="node s" style="top:245px;left:300px;"><div class="id">C7</div><div class="name">landing_board</div><div class="detail">着陆受力支撑</div></div>
+    <div class="node s" style="top:245px;left:565px;"><div class="id">C8</div><div class="name">yunque-foot-4mm ×2</div><div class="detail">起落架支撑脚</div></div>
+
+    <!-- 感知控制层 -->
+    <div class="node c" style="top:405px;left:120px;"><div class="id">C9</div><div class="name">mid-360-asm.stp</div><div class="detail">环境感知与障碍检测</div></div>
+    <div class="node c" style="top:405px;left:350px;"><div class="id">C10</div><div class="name">yunque-led-a ×2</div><div class="detail">补光与状态指示</div></div>
+    <div class="node c" style="top:405px;left:580px;"><div class="id">C11</div><div class="name">yunque-led-b ×2</div><div class="detail">补光与状态指示</div></div>
+    <div class="node c" style="top:405px;left:810px;"><div class="id">C12</div><div class="name">yunque-intel_nuc</div><div class="detail">机载计算、识别分析与任务处理</div></div>
+    <div class="node c" style="top:405px;left:1040px;"><div class="id">C13</div><div class="name">yunque-mainboard</div><div class="detail">飞行控制与协调分配</div></div>
+
+    <!-- 供能 -->
+    <div class="node p" style="top:595px;left:240px;"><div class="id">C14</div><div class="name">yunque-dualsky-bat</div><div class="detail">储能电池</div></div>
+    <div class="node p" style="top:595px;left:545px;"><div class="id">C15</div><div class="name">配电路径</div><div class="detail">bat_board → battery_board → mainboard</div></div>
+    <div class="node p" style="top:595px;left:850px;"><div class="id">C16</div><div class="name">系统供电输出</div><div class="detail">为感知、控制、动力子系统供电</div></div>
+
+    <!-- 动力 -->
+    <div class="node a" style="top:770px;left:230px;"><div class="id">C17</div><div class="name">yunque-F90_motor ×4</div><div class="detail">电能转换为机械旋转能</div></div>
+    <div class="node a" style="top:770px;left:550px;"><div class="id">C18</div><div class="name">yunque-prop ×4</div><div class="detail">产生升力、推力与姿态控制力矩</div></div>
+    <div class="node a" style="top:770px;left:870px;"><div class="id">C19</div><div class="name">飞行平台运动</div><div class="detail">起飞、巡航、悬停、绕飞、降落</div></div>
+
+    <!-- 任务 -->
+    <div class="node t" style="top:942px;left:265px;width:240px;"><div class="id">C20</div><div class="name">定点观测与农田巡检</div><div class="detail">面向目标区域执行稳定观测</div></div>
+    <div class="node t" style="top:942px;left:530px;width:240px;"><div class="id">C21</div><div class="name">病虫害识别与异常区域标记</div><div class="detail">完成病虫害观察分析</div></div>
+    <div class="node t" style="top:942px;left:795px;width:240px;"><div class="id">C22</div><div class="name">巡检结果输出</div><div class="detail">形成病虫害观察结果与任务结论</div></div>
+
+    <svg class="svg" viewBox="0 0 1300 1160" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <marker id="afp" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0 0, 8 3, 0 6" fill="#c0504d"/>
+            </marker>
+            <marker id="afc" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0 0, 8 3, 0 6" fill="#4f81bd"/>
+            </marker>
+            <marker id="asi" markerWidth="6" markerHeight="5" refX="6" refY="2.5" orient="auto">
+                <polygon points="0 0, 6 2.5, 0 5" fill="#7f8c8d"/>
+            </marker>
+        </defs>
+
+        <!-- FP1 -->
+        <path d="M 167 86 L 205 405" class="fp" marker-end="url(#afp)"/>
+        <rect x="150" y="102" width="34" height="16" class="labbg"/><text x="167" y="114" class="lab">FP1</text>
+        <path d="M 290 439 L 810 439" class="fp" marker-end="url(#afp)"/>
+        <path d="M 980 439 L 1040 439" class="fp" marker-end="url(#afp)"/>
+        <path d="M 1125 474 L 1125 595 L 1020 595" class="fp" marker-end="url(#afp)"/>
+        <path d="M 935 665 L 935 770 L 400 770" class="fp" marker-end="url(#afp)"/>
+        <path d="M 720 804 L 870 804" class="fp" marker-end="url(#afp)"/>
+        <path d="M 955 838 L 955 942 L 1035 942" class="fp" marker-end="url(#afp)"/>
+        <path d="M 505 976 L 530 976" class="fp" marker-end="url(#afp)"/>
+        <path d="M 770 976 L 795 976" class="fp" marker-end="url(#afp)"/>
+        <path d="M 1035 976 L 1135 1068" class="fp" marker-end="url(#afp)"/>
+
+        <!-- FP2 -->
+        <path d="M 145 1068 L 265 976" class="fp" marker-end="url(#afp)"/>
+        <rect x="168" y="1028" width="34" height="16" class="labbg"/><text x="185" y="1040" class="lab">FP2</text>
+        <path d="M 385 942 L 385 838 L 230 838" class="fp" marker-end="url(#afp)"/>
+        <path d="M 230 838 L 230 665 L 240 665" class="fp" marker-end="url(#afp)"/>
+
+        <!-- FC -->
+        <path d="M 543 86 L 545 405" class="fc" marker-end="url(#afc)"/>
+        <rect x="526" y="102" width="34" height="16" class="labbg"/><text x="543" y="114" class="lab">FC1</text>
+
+        <path d="M 1130 86 L 1120 405" class="fc" marker-end="url(#afc)"/>
+        <rect x="1113" y="102" width="34" height="16" class="labbg"/><text x="1130" y="114" class="lab">FC2</text>
+
+        <path d="M 83 637 L 240 637" class="fc" marker-end="url(#afc)"/>
+        <rect x="145" y="621" width="34" height="16" class="labbg"/><text x="162" y="633" class="lab">FC3</text>
+
+        <path d="M 1290 467 L 1210 467 L 1210 439 L 1210 439" class="fc" marker-end="url(#afc)"/>
+        <rect x="1235" y="448" width="34" height="16" class="labbg"/><text x="1252" y="460" class="lab">FC4</text>
+
+        <!-- S -->
+        <path d="M 170 220 L 1140 220" class="si" marker-end="url(#asi)"/>
+        <rect x="630" y="202" width="26" height="16" class="labbg"/><text x="643" y="214" class="lab">S1</text>
+
+        <path d="M 895 474 L 895 595 L 630 595" class="si" marker-end="url(#asi)"/>
+        <rect x="760" y="560" width="26" height="16" class="labbg"/><text x="773" y="572" class="lab">S2</text>
+
+        <path d="M 1125 439 L 1190 439" class="si" marker-end="url(#asi)"/>
+        <rect x="1144" y="421" width="26" height="16" class="labbg"/><text x="1157" y="433" class="lab">S3</text>
+
+        <path d="M 325 665 L 325 770" class="si" marker-end="url(#asi)"/>
+        <rect x="331" y="712" width="26" height="16" class="labbg"/><text x="344" y="724" class="lab">S4</text>
+
+        <path d="M 630 665 L 630 770" class="si" marker-end="url(#asi)"/>
+        <rect x="636" y="712" width="26" height="16" class="labbg"/><text x="649" y="724" class="lab">S5</text>
+
+        <path d="M 935 665 L 935 770" class="si" marker-end="url(#asi)"/>
+        <rect x="941" y="712" width="26" height="16" class="labbg"/><text x="954" y="724" class="lab">S6</text>
+
+        <path d="M 660 474 L 660 595" class="si" marker-end="url(#asi)"/>
+        <rect x="666" y="530" width="26" height="16" class="labbg"/><text x="679" y="542" class="lab">S7</text>
+
+        <path d="M 505 976 L 795 976" class="si" marker-end="url(#asi)"/>
+        <rect x="639" y="958" width="26" height="16" class="labbg"/><text x="652" y="970" class="lab">S8</text>
+    </svg>
+</div>
+
+<div class="legend">
+    <h3>功能链说明</h3>
+    <div class="grid">
+        <div>
+            <div class="sec fp">
+                <h4>主要功能（FP）</h4>
+                <div class="item"><strong>FP1：</strong>完成农田病虫害目标的感知、分析与观察结果输出。<span class="chain">M1 → C9/C10/C11 → C12 → C13 → C16 → C17 → C18 → C19 → C20 → C21 → C22 → M7</span></div>
+                <div class="item"><strong>FP2：</strong>根据操作者任务需求完成起飞、巡检、悬停与定点观测。<span class="chain">M6 → C20 → C19 → C17/C18 → C14/C15/C16</span></div>
+            </div>
+            <div class="sec fc">
+                <h4>约束功能（FC）</h4>
+                <div class="item"><strong>FC1：</strong>适应大气环境、风场及光照条件。<span class="chain">M2 → C9、C10、C11、C19</span></div>
+                <div class="item"><strong>FC2：</strong>识别障碍物并限制飞行路径。<span class="chain">M3 → C9 → C12 → C13 → C19</span></div>
+                <div class="item"><strong>FC3：</strong>接受地面能源输入并保证系统续航。<span class="chain">M4 → C14 → C15 → C16</span></div>
+                <div class="item"><strong>FC4：</strong>满足飞行安全与作业约束要求。<span class="chain">M5 → C13、C19、C22</span></div>
+            </div>
+        </div>
+        <div>
+            <div class="sec si">
+                <h4>内部作用关系（S）</h4>
+                <div class="item"><strong>S1：</strong>结构件共同构成机体承载路径。</div>
+                <div class="item"><strong>S2：</strong>机载计算与主控通过配电路径形成工作闭环。</div>
+                <div class="item"><strong>S3：</strong>主控向各子系统分配控制与供电路径。</div>
+                <div class="item"><strong>S4：</strong>电池向电机提供驱动能量。</div>
+                <div class="item"><strong>S5：</strong>电机驱动螺旋桨产生升力与推力。</div>
+                <div class="item"><strong>S6：</strong>动力系统支撑飞行平台运动。</div>
+                <div class="item"><strong>S7：</strong>感知/控制层与配电层耦合。</div>
+                <div class="item"><strong>S8：</strong>巡检行为与任务输出之间存在直接关联。</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="table-box">
+    <h3>部件—功能对应表</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>编号</th><th>层级</th><th>部件</th><th>主要功能</th><th>涉及功能项</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td><strong>C1</strong></td><td><span class="tag tag-s">结构层</span></td><td>yunque_bat_board</td><td>电池安装与承载</td><td>S1</td></tr>
+            <tr><td><strong>C2</strong></td><td><span class="tag tag-s">结构层</span></td><td>yunque-LiDARboard</td><td>感知模块安装支撑</td><td>S1</td></tr>
+            <tr><td><strong>C3</strong></td><td><span class="tag tag-s">结构层</span></td><td>yunque-mainboard</td><td>主控安装与集成节点</td><td>S1</td></tr>
+            <tr><td><strong>C4</strong></td><td><span class="tag tag-s">结构层</span></td><td>40mm铝柱 ×4</td><td>层间结构支撑</td><td>S1</td></tr>
+            <tr><td><strong>C5</strong></td><td><span class="tag tag-s">结构层</span></td><td>30mm铝柱 ×4</td><td>层间结构支撑</td><td>S1</td></tr>
+            <tr><td><strong>C6</strong></td><td><span class="tag tag-s">结构层</span></td><td>yunque-battery_board / battery_board-STL1</td><td>配电板件与安装支撑</td><td>S1、S2</td></tr>
+            <tr><td><strong>C7</strong></td><td><span class="tag tag-s">结构层</span></td><td>landing_board</td><td>着陆支撑</td><td>S1</td></tr>
+            <tr><td><strong>C8</strong></td><td><span class="tag tag-s">结构层</span></td><td>yunque-foot-4mm ×2</td><td>起落支撑脚</td><td>S1</td></tr>
+            <tr><td><strong>C9</strong></td><td><span class="tag tag-c">感知控制层</span></td><td>mid-360-asm.stp</td><td>环境感知与障碍检测</td><td>FP1、FC1、FC2</td></tr>
+            <tr><td><strong>C10</strong></td><td><span class="tag tag-c">感知控制层</span></td><td>yunque-led-a ×2</td><td>补光与状态指示</td><td>FP1、FC1</td></tr>
+            <tr><td><strong>C11</strong></td><td><span class="tag tag-c">感知控制层</span></td><td>yunque-led-b ×2</td><td>补光与状态指示</td><td>FP1、FC1</td></tr>
+            <tr><td><strong>C12</strong></td><td><span class="tag tag-c">感知控制层</span></td><td>yunque-intel_nuc</td><td>机载计算与识别分析</td><td>FP1、FC2、S2</td></tr>
+            <tr><td><strong>C13</strong></td><td><span class="tag tag-c">感知控制层</span></td><td>yunque-mainboard</td><td>飞行控制与协调</td><td>FP1、FP2、FC4、S2、S3</td></tr>
+            <tr><td><strong>C14</strong></td><td><span class="tag tag-p">供能层</span></td><td>yunque-dualsky-bat</td><td>储能供电</td><td>FP2、FC3、S4</td></tr>
+            <tr><td><strong>C15</strong></td><td><span class="tag tag-p">供能层</span></td><td>配电路径</td><td>能量分配</td><td>FC3、S2、S3</td></tr>
+            <tr><td><strong>C16</strong></td><td><span class="tag tag-p">供能层</span></td><td>系统供电输出</td><td>向各子系统供电</td><td>FP1、FP2、S6</td></tr>
+            <tr><td><strong>C17</strong></td><td><span class="tag tag-a">动力层</span></td><td>yunque-F90_motor ×4</td><td>机械驱动</td><td>FP1、FP2、S4</td></tr>
+            <tr><td><strong>C18</strong></td><td><span class="tag tag-a">动力层</span></td><td>yunque-prop ×4</td><td>产生升力和推力</td><td>FP1、FP2、S5</td></tr>
+            <tr><td><strong>C19</strong></td><td><span class="tag tag-a">动力层</span></td><td>飞行平台运动</td><td>实现起飞、巡航、悬停与降落</td><td>FP1、FP2、FC1、FC2、FC4</td></tr>
+            <tr><td><strong>C20</strong></td><td><span class="tag tag-t">任务层</span></td><td>定点观测与农田巡检</td><td>执行目标区域观测任务</td><td>FP1、FP2</td></tr>
+            <tr><td><strong>C21</strong></td><td><span class="tag tag-t">任务层</span></td><td>病虫害识别与异常区域标记</td><td>形成识别判断结果</td><td>FP1</td></tr>
+            <tr><td><strong>C22</strong></td><td><span class="tag tag-t">任务层</span></td><td>巡检结果输出</td><td>输出病虫害观察结果</td><td>FP1、FC4</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="foot">本文件依据你提供的部件装配树、参考结构图样式与前序功能链整理生成。</div>
+</body>
+</html>
